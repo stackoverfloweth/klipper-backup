@@ -1,0 +1,228 @@
+[include mainsail.cfg]
+[include macros.cfg]
+[include print_area_bed_mesh.cfg]
+# This file contains pin mappings for the stock Sovol SV06
+# To use this config, during "make menuconfig" select the
+# STM32F103 with a "28KiB bootloader" and serial (on USART1 PA10/PA9) communication.
+# Also, since it is using the GD32F103, please select Disable SWD at startup
+#
+# Flash this firmware by copying "out/klipper.bin" to a SD card and
+# turning on the printer with the card inserted. The firmware
+# filename must end in ".bin" and must not match the last filename
+# that was flashed.
+#
+# See docs/Config_Reference.md for a description of parameters.
+[mcu]
+serial: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
+restart_method: command
+
+[printer]
+kinematics: cartesian
+max_velocity: 300
+max_accel: 3000
+max_z_velocity: 5
+max_z_accel: 100
+
+[stepper_x]
+step_pin: PC2
+dir_pin: !PB9
+enable_pin: !PC3
+microsteps: 16
+rotation_distance: 40
+endstop_pin: tmc2209_stepper_x:virtual_endstop
+position_endstop: 0
+position_max: 220
+homing_speed: 40
+homing_retract_dist: 0
+
+[tmc2209 stepper_x]
+uart_pin: PC1
+run_current: 0.860
+stealthchop_threshold: 0
+interpolate: False
+sense_resistor: 0.150
+uart_address: 3
+driver_SGTHRS: 81
+diag_pin: PA5
+
+[stepper_y]
+step_pin: PB8
+dir_pin: PB7
+enable_pin: !PC3
+microsteps: 16
+rotation_distance: 40
+endstop_pin: tmc2209_stepper_y:virtual_endstop
+position_endstop: 0
+position_max: 220
+homing_speed: 40
+homing_retract_dist: 0
+
+[tmc2209 stepper_y]
+uart_pin: PC0
+run_current: 0.900
+stealthchop_threshold: 0
+interpolate: False
+sense_resistor: 0.150
+uart_address: 3
+driver_SGTHRS: 82
+diag_pin: PA6
+
+[stepper_z]
+step_pin: PB6
+dir_pin: !PB5
+enable_pin: !PC3
+microsteps: 16
+rotation_distance: 4
+endstop_pin: probe:z_virtual_endstop
+position_min: -4
+position_max: 250
+homing_speed: 4
+
+[tmc2209 stepper_z]
+uart_pin: PA15
+run_current: 1.000
+stealthchop_threshold: 0
+interpolate: False
+sense_resistor: 0.150
+uart_address: 3
+diag_pin: PA7
+
+[extruder]
+max_extrude_only_distance: 100.0
+step_pin: PB4
+dir_pin: !PB3
+enable_pin: !PC3
+microsteps: 16
+rotation_distance: 4.56
+nozzle_diameter: 0.400
+filament_diameter: 1.750
+heater_pin: PA1
+sensor_type: EPCOS 100K B57560G104F
+sensor_pin: PC5
+control: pid
+pid_kd: 86.991
+pid_kp: 21.479
+pid_ki: 1.326
+min_temp: 0
+max_temp: 300
+
+[tmc2209 extruder]
+uart_pin: PC14
+run_current: 0.550
+stealthchop_threshold: 0
+interpolate: False
+sense_resistor: 0.150
+uart_address: 3
+
+[heater_bed]
+heater_pin: PA2
+sensor_type: EPCOS 100K B57560G104F
+sensor_pin: PC4
+#control: pid
+#pid_kp: 64.440
+#pid_ki: 0.773
+#pid_kd: 1343.571
+min_temp: 0
+max_temp: 130
+
+[fan]
+pin: PA0
+
+[gcode_arcs]
+resolution: 1.0
+
+[probe]
+pin: PB1
+x_offset: 27
+y_offset: -20
+#z_offset: 0
+samples: 2
+samples_tolerance: 0.015
+samples_tolerance_retries: 5
+
+[safe_z_home]
+home_xy_position: 85,135
+z_hop: 10
+z_hop_speed: 5
+
+[bed_mesh]
+speed: 120
+horizontal_move_z: 5
+mesh_min: 28, 20
+mesh_max: 210, 200
+probe_count: 10
+algorithm: bicubic
+fade_start: 1
+fade_end: 10
+fade_target: 0
+
+[display]
+lcd_type: st7920
+cs_pin: PB12
+sclk_pin: PB13
+sid_pin: PB15
+encoder_pins: ^PB14, ^PB10
+click_pin: ^!PB2
+
+[filament_switch_sensor filament_sensor]
+pause_on_runout: True
+switch_pin: ^PA4
+event_delay: 3.0
+pause_delay: 0.5
+runout_gcode:
+    RESPOND TYPE=error MSG="Filament runout detected"
+insert_gcode:
+    RESPOND TYPE=command MSG="Filament detected"
+
+[gcode_macro PURGE_LINE]
+gcode:
+  G92 E0
+  G1 Z0.28 F3000
+  G1 X5 Y10 F5000
+  G1 X5 Y200 Z0.28 F1500 E15
+  G92 E0
+
+[verify_heater heater_bed]
+check_gain_time: 120
+heating_gain: 1
+max_error: 300
+
+[exclude_object]
+
+[include moonraker_obico_macros.cfg]
+
+#*# <---------------------- SAVE_CONFIG ---------------------->
+#*# DO NOT EDIT THIS BLOCK OR BELOW. The contents are auto-generated.
+#*#
+#*# [heater_bed]
+#*# control = pid
+#*# pid_kp = 73.521
+#*# pid_ki = 1.137
+#*# pid_kd = 1188.282
+#*#
+#*# [probe]
+#*# z_offset = 1.849
+#*#
+#*# [bed_mesh default]
+#*# version = 1
+#*# points =
+#*# 	  -0.338125, -0.251875, -0.171875, -0.100000, -0.030000, 0.033125, 0.080000, 0.113125, 0.142500, 0.173750
+#*# 	  -0.352500, -0.266875, -0.191875, -0.118750, -0.038750, 0.030000, 0.085000, 0.114375, 0.126250, 0.140000
+#*# 	  -0.360625, -0.263750, -0.183125, -0.111250, -0.037500, 0.033750, 0.081250, 0.100625, 0.111250, 0.123125
+#*# 	  -0.378125, -0.289375, -0.213750, -0.140000, -0.062500, 0.014375, 0.070625, 0.098125, 0.111250, 0.113750
+#*# 	  -0.386250, -0.295000, -0.216875, -0.140625, -0.068125, 0.001875, 0.054375, 0.088125, 0.102500, 0.119375
+#*# 	  -0.388750, -0.303125, -0.228750, -0.153750, -0.080000, -0.003125, 0.050625, 0.086875, 0.108750, 0.126250
+#*# 	  -0.401875, -0.315625, -0.245000, -0.171875, -0.094375, -0.020000, 0.036250, 0.073750, 0.102500, 0.134375
+#*# 	  -0.421875, -0.342500, -0.275000, -0.204375, -0.120000, -0.037500, 0.025625, 0.073750, 0.106875, 0.137500
+#*# 	  -0.441250, -0.441875, -0.287500, -0.214375, -0.131875, -0.050625, 0.013125, 0.066875, 0.105625, 0.144375
+#*# 	  -0.487500, -0.780000, -0.588125, -0.233125, -0.140625, -0.056250, 0.016875, 0.081250, 0.123750, 0.158125
+#*# x_count = 10
+#*# y_count = 10
+#*# mesh_x_pps = 2
+#*# mesh_y_pps = 2
+#*# algo = bicubic
+#*# tension = 0.2
+#*# min_x = 28.0
+#*# max_x = 209.98
+#*# min_y = 20.0
+#*# max_y = 200.0
